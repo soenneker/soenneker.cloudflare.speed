@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
-using Soenneker.Cloudflare.OpenApiClient;
 using Soenneker.Cloudflare.OpenApiClient.Models;
+using Soenneker.Cloudflare.OpenApiClient.Zones.Item.Settings;
 using Soenneker.Cloudflare.Speed.Abstract;
 using Soenneker.Cloudflare.Utils.Client.Abstract;
 using Soenneker.Extensions.ValueTask;
@@ -27,10 +28,10 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting Speed Brain settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings.Speed_brain.GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests.Speed_brain.GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -43,14 +44,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating Speed Brain settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZoneSettingsChangeSpeedBrainSettingRequest
             {
                 Value = enabled ? ZoneSettingsChangeSpeedBrainSettingRequestValue.On : ZoneSettingsChangeSpeedBrainSettingRequestValue.Off
             };
-            return await client.Zones[zoneId].Settings.Speed_brain.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests.Speed_brain.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -63,14 +64,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling Speed Brain for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZoneSettingsChangeSpeedBrainSettingRequest
             {
                 Value = ZoneSettingsChangeSpeedBrainSettingRequestValue.On
             };
-            return await client.Zones[zoneId].Settings.Speed_brain.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests.Speed_brain.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -83,14 +84,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling Speed Brain for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZoneSettingsChangeSpeedBrainSettingRequest
             {
                 Value = ZoneSettingsChangeSpeedBrainSettingRequestValue.Off
             };
-            return await client.Zones[zoneId].Settings.Speed_brain.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests.Speed_brain.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -103,10 +104,10 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting font settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings.Fonts.GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests.Fonts.GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -119,7 +120,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating font settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZoneSettingsChangeFontsSettingRequest
@@ -127,7 +128,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
                 Value = enabled ? SpeedCloudflareFontsValue.On : SpeedCloudflareFontsValue.Off
             };
 
-            return await client.Zones[zoneId].Settings.Fonts.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests.Fonts.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -140,7 +141,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling font optimization for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZoneSettingsChangeFontsSettingRequest
@@ -148,7 +149,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
                 Value = SpeedCloudflareFontsValue.On
             };
 
-            return await client.Zones[zoneId].Settings.Fonts.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests.Fonts.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -161,14 +162,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling font optimization for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZoneSettingsChangeFontsSettingRequest
             {
                 Value = SpeedCloudflareFontsValue.Off
             };
-            return await client.Zones[zoneId].Settings.Fonts.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests.Fonts.PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -181,11 +182,11 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting Early Hints settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
 
         try
         {
-            return await client.Zones[zoneId].Settings["early_hints"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["early_hints"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -198,14 +199,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating Early Hints settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
             {
                 ZonesZoneSettingsSingleRequestOneOf1 = new ZonesZoneSettingsSingleRequestOneOf1 { Enabled = enabled }
             };
-            return await client.Zones[zoneId].Settings["early_hints"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["early_hints"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -218,14 +219,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling Early Hints for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
             {
                 ZonesZoneSettingsSingleRequestOneOf1 = new ZonesZoneSettingsSingleRequestOneOf1 { Enabled = true }
             };
-            return await client.Zones[zoneId].Settings["early_hints"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["early_hints"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -238,7 +239,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling Early Hints for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -246,7 +247,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
                 ZonesZoneSettingsSingleRequestOneOf1 = new ZonesZoneSettingsSingleRequestOneOf1 { Enabled = false }
             };
 
-            return await client.Zones[zoneId].Settings["early_hints"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["early_hints"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -259,10 +260,10 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Getting 0-RTT settings for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
-            return await client.Zones[zoneId].Settings["0rtt"].GetAsync(cancellationToken: cancellationToken).NoSync();
+            return await requests["0rtt"].GetAsync(cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -275,14 +276,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Updating 0-RTT settings for zone {ZoneId} to {Enabled}", zoneId, enabled);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
             {
                 ZonesZoneSettingsSingleRequestOneOf1 = new ZonesZoneSettingsSingleRequestOneOf1 { Enabled = enabled }
             };
-            return await client.Zones[zoneId].Settings["0rtt"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["0rtt"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -295,14 +296,14 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Enabling 0-RTT for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
             {
                 ZonesZoneSettingsSingleRequestOneOf1 = new ZonesZoneSettingsSingleRequestOneOf1 { Enabled = true }
             };
-            return await client.Zones[zoneId].Settings["0rtt"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["0rtt"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
@@ -315,7 +316,7 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
         CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Disabling 0-RTT for zone {ZoneId}", zoneId);
-        CloudflareOpenApiClient client = await _client.Get(cancellationToken).NoSync();
+        SettingsRequestBuilder requests = await GetSettingsBuilder(zoneId, cancellationToken).NoSync();
         try
         {
             var requestBody = new ZonesZoneSettingsSingleRequest
@@ -323,12 +324,20 @@ public sealed class CloudflareSpeedUtil : ICloudflareSpeedUtil
                 ZonesZoneSettingsSingleRequestOneOf1 = new ZonesZoneSettingsSingleRequestOneOf1 { Enabled = false}
             };
 
-            return await client.Zones[zoneId].Settings["0rtt"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
+            return await requests["0rtt"].PatchAsync(requestBody, cancellationToken: cancellationToken).NoSync();
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error disabling 0-RTT for zone {ZoneId}", zoneId);
             throw;
         }
+    }
+
+    private async ValueTask<SettingsRequestBuilder> GetSettingsBuilder(string zoneId, CancellationToken cancellationToken)
+    {
+        // Cloudflare deprecated bulk settings access. Keep using the individual setting endpoints.
+        var adapter = await _client.GetRequestAdapter(cancellationToken).NoSync();
+        string baseUrl = adapter.BaseUrl ?? throw new InvalidOperationException("The Cloudflare request adapter has no base URL.");
+        return new SettingsRequestBuilder(new Dictionary<string, object> { ["baseurl"] = baseUrl, ["zoneId"] = zoneId }, adapter);
     }
 }
